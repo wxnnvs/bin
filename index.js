@@ -26,6 +26,20 @@ function generateShortId(length = 6) {
   return result;
 }
 
+function linkifyContent(content) {
+  return content
+    .split(/(https?:\/\/[^\s<>"']+)/gi)
+    .map((part) => {
+      if (/^https?:\/\//i.test(part)) {
+        const url = escapeHtml(part);
+        return `<a href="${url}">${url}</a>`;
+      }
+
+      return escapeHtml(part);
+    })
+    .join("");
+}
+
 app.use(express.json());
 app.use(
   express.urlencoded({
@@ -63,7 +77,7 @@ app.get("/paste/:id", (req, res) => {
     
     // Replace template variables
     html = html.replace("{{id}}", escapeHtml(id));
-    html = html.replace("{{content}}", escapeHtml(content));
+    html = html.replace("{{content}}", linkifyContent(content));
     
     res.send(html);
   } else {
